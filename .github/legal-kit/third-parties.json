@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "thirdParties": [
+    {
+      "name": "Google AdMob / Google Mobile Ads SDK",
+      "purpose": ["publicidade", "medição", "segurança", "prevenção de fraude"],
+      "products": ["papum"],
+      "privacyUrl": "https://policies.google.com/privacy?hl=pt-BR"
+    },
+    {
+      "name": "Google Play Billing",
+      "purpose": ["compras no aplicativo", "assinaturas", "validação e restauração de direitos"],
+      "products": ["papum"],
+      "privacyUrl": "https://policies.google.com/privacy?hl=pt-BR"
+    },
+    {
+      "name": "WhatsApp",
+      "purpose": ["abrir conversa e compartilhar conteúdo por iniciativa do usuário"],
+      "products": ["papum"],
+      "privacyUrl": "https://www.whatsapp.com/legal/privacy-policy"
+    },
+    {
+      "name": "GitHub Pages e Cloudflare",
+      "purpose": ["hospedagem, entrega e proteção do site"],
+      "products": ["site"],
+      "privacyUrl": "https://docs.github.com/pt/site-policy/privacy-policies/github-general-privacy-statement"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "products": [
+    {
+      "name": "PAPUM",
+      "slug": "papum",
+      "packageId": "br.com.danielspalla.papumchat",
+      "platforms": ["Android"],
+      "accounts": false,
+      "ads": true,
+      "payments": true,
+      "subscriptions": true,
+      "analytics": false,
+      "userGeneratedContent": false,
+      "aiFeatures": false,
+      "childrenAudience": "unconfirmed",
+      "privacyContact": "suporte@papumchat.com",
+      "privacyUrl": "https://www.danielspalla.com.br/apps/papum/privacidade.html",
+      "deletionUrl": "https://www.danielspalla.com.br/apps/papum/exclusao-de-dados.html",
+      "auditedSource": "C:/Users/spall/Documents/Papum/WidgetZap",
+      "auditedCommit": null,
+      "auditDate": "2026-07-17"
+    }
+  ]
+}

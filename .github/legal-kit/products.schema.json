@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.danielspalla.com.br/schemas/products.schema.json",
+  "title": "Catálogo de produtos do Centro Jurídico",
+  "type": "object",
+  "required": ["schemaVersion", "products"],
+  "properties": {
+    "schemaVersion": { "type": "integer", "minimum": 1 },
+    "products": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "slug", "platforms", "accounts", "ads", "payments", "subscriptions", "privacyContact", "privacyUrl", "auditDate"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1 },
+          "slug": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+          "packageId": { "type": ["string", "null"] },
+          "platforms": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+          "accounts": { "type": "boolean" },
+          "ads": { "type": "boolean" },
+          "payments": { "type": "boolean" },
+          "subscriptions": { "type": "boolean" },
+          "analytics": { "type": "boolean" },
+          "userGeneratedContent": { "type": "boolean" },
+          "aiFeatures": { "type": "boolean" },
+          "childrenAudience": { "enum": ["adults", "general", "children", "mixed", "unconfirmed"] },
+          "privacyContact": { "type": "string", "format": "email" },
+          "privacyUrl": { "type": "string", "format": "uri" },
+          "deletionUrl": { "type": ["string", "null"], "format": "uri" },
+          "auditedCommit": { "type": ["string", "null"] },
+          "auditDate": { "type": "string", "format": "date" }
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": false
+}
