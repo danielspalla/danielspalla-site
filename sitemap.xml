@@ -1,12 +1,99 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://www.danielspalla.com.br/</loc></url>
-  <url><loc>https://www.danielspalla.com.br/legal/</loc></url>
-  <url><loc>https://www.danielspalla.com.br/legal/privacidade.html</loc></url>
-  <url><loc>https://www.danielspalla.com.br/legal/termos.html</loc></url>
-  <url><loc>https://www.danielspalla.com.br/legal/cookies.html</loc></url>
-  <url><loc>https://www.danielspalla.com.br/legal/direitos-dos-titulares.html</loc></url>
-  <url><loc>https://www.danielspalla.com.br/apps/papum/privacidade.html</loc></url>
-  <url><loc>https://www.danielspalla.com.br/apps/papum/termos.html</loc></url>
-  <url><loc>https://www.danielspalla.com.br/apps/papum/exclusao-de-dados.html</loc></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://www.danielspalla.com.br/legal/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://www.danielspalla.com.br/legal/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.danielspalla.com.br/en/legal/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.danielspalla.com.br/legal/" />
+  </url>
+  <url>
+    <loc>https://www.danielspalla.com.br/legal/privacidade.html</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://www.danielspalla.com.br/legal/privacidade.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.danielspalla.com.br/en/legal/privacy.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.danielspalla.com.br/legal/privacidade.html" />
+  </url>
+  <url>
+    <loc>https://www.danielspalla.com.br/legal/termos.html</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://www.danielspalla.com.br/legal/termos.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.danielspalla.com.br/en/legal/terms.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.danielspalla.com.br/legal/termos.html" />
+  </url>
+  <url>
+    <loc>https://www.danielspalla.com.br/legal/cookies.html</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://www.danielspalla.com.br/legal/cookies.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.danielspalla.com.br/en/legal/cookies.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.danielspalla.com.br/legal/cookies.html" />
+  </url>
+  <url>
+    <loc>https://www.danielspalla.com.br/legal/direitos-dos-titulares.html</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://www.danielspalla.com.br/legal/direitos-dos-titulares.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.danielspalla.com.br/en/legal/data-subject-rights.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.danielspalla.com.br/legal/direitos-dos-titulares.html" />
+  </url>
+  <url>
+    <loc>https://www.danielspalla.com.br/apps/papum/privacidade.html</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://www.danielspalla.com.br/apps/papum/privacidade.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.danielspalla.com.br/en/apps/papum/privacy.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.danielspalla.com.br/apps/papum/privacidade.html" />
+  </url>
+  <url>
+    <loc>https://www.danielspalla.com.br/apps/papum/termos.html</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://www.danielspalla.com.br/apps/papum/termos.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.danielspalla.com.br/en/apps/papum/terms.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.danielspalla.com.br/apps/papum/termos.html" />
+  </url>
+  <url>
+    <loc>https://www.danielspalla.com.br/apps/papum/exclusao-de-dados.html</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://www.danielspalla.com.br/apps/papum/exclusao-de-dados.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.danielspalla.com.br/en/apps/papum/data-deletion.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.danielspalla.com.br/apps/papum/exclusao-de-dados.html" />
+  </url>
+  <url>
+    <loc>https://www.danielspalla.com.br/en/legal/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://www.danielspalla.com.br/legal/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.danielspalla.com.br/en/legal/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.danielspalla.com.br/legal/" />
+  </url>
+  <url>
+    <loc>https://www.danielspalla.com.br/en/legal/privacy.html</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://www.danielspalla.com.br/legal/privacidade.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.danielspalla.com.br/en/legal/privacy.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.danielspalla.com.br/legal/privacidade.html" />
+  </url>
+  <url>
+    <loc>https://www.danielspalla.com.br/en/legal/terms.html</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://www.danielspalla.com.br/legal/termos.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.danielspalla.com.br/en/legal/terms.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.danielspalla.com.br/legal/termos.html" />
+  </url>
+  <url>
+    <loc>https://www.danielspalla.com.br/en/legal/cookies.html</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://www.danielspalla.com.br/legal/cookies.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.danielspalla.com.br/en/legal/cookies.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.danielspalla.com.br/legal/cookies.html" />
+  </url>
+  <url>
+    <loc>https://www.danielspalla.com.br/en/legal/data-subject-rights.html</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://www.danielspalla.com.br/legal/direitos-dos-titulares.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.danielspalla.com.br/en/legal/data-subject-rights.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.danielspalla.com.br/legal/direitos-dos-titulares.html" />
+  </url>
+  <url>
+    <loc>https://www.danielspalla.com.br/en/apps/papum/privacy.html</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://www.danielspalla.com.br/apps/papum/privacidade.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.danielspalla.com.br/en/apps/papum/privacy.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.danielspalla.com.br/apps/papum/privacidade.html" />
+  </url>
+  <url>
+    <loc>https://www.danielspalla.com.br/en/apps/papum/terms.html</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://www.danielspalla.com.br/apps/papum/termos.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.danielspalla.com.br/en/apps/papum/terms.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.danielspalla.com.br/apps/papum/termos.html" />
+  </url>
+  <url>
+    <loc>https://www.danielspalla.com.br/en/apps/papum/data-deletion.html</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://www.danielspalla.com.br/apps/papum/exclusao-de-dados.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.danielspalla.com.br/en/apps/papum/data-deletion.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.danielspalla.com.br/apps/papum/exclusao-de-dados.html" />
+  </url>
 </urlset>
