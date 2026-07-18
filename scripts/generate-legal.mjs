@@ -1,152 +1,224 @@
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const domain = "https://www.danielspalla.com.br";
-const contact = "suporte@papumchat.com";
-const date = "17 de julho de 2026";
-const version = "1.0";
+const inventory = JSON.parse(await readFile(path.join(root, ".github/legal-kit/products.json"), "utf8"));
+const partiesInventory = JSON.parse(await readFile(path.join(root, ".github/legal-kit/third-parties.json"), "utf8"));
+const { site, products } = inventory;
 
-const navItems = [
-  ["/legal/", "Centro Jurídico"],
-  ["/apps/papum/privacidade.html", "Privacidade do PAPUM"],
-  ["/apps/papum/termos.html", "Termos do PAPUM"],
-  ["/legal/direitos-dos-titulares.html", "Seus direitos"]
+if (!Array.isArray(products) || !products.length) throw new Error("Nenhum produto auditado foi configurado.");
+for (const product of products) {
+  if (!product.publicationRequiresAuditedInventory || !product.auditDate || !product.auditedServices?.length) {
+    throw new Error(`${product.slug}: publicação bloqueada sem inventário auditado.`);
+  }
+}
+
+const copy = {
+  "pt-BR": {
+    date: date => new Intl.DateTimeFormat("pt-BR", { dateStyle: "long", timeZone: "UTC" }).format(new Date(`${date}T00:00:00Z`)),
+    updated: "Última atualização", version: "Versão", skip: "Ir para o conteúdo", language: "Idioma",
+    owner: "Responsável", contact: "Contato", legalCenter: "Centro Jurídico", sitePrivacy: "Privacidade do site",
+    siteTerms: "Termos gerais", cookies: "Cookies", rights: "Direitos dos Titulares", privacy: "Política de Privacidade",
+    terms: "Termos de Uso", deletion: "Exclusão de Dados", productDocuments: "Documentos específicos do aplicativo Android.",
+    technicalNote: "Documentação técnica e informativa. Não representa promessa de conformidade jurídica absoluta.",
+    centerSubtitle: "Privacidade, termos e direitos para cada produto", siteLabel: "Site", rightsBlurb: "Como exercer direitos de proteção de dados.",
+    navLabel: "Navegação jurídica", pt: "Português", en: "English"
+  },
+  en: {
+    date: date => new Intl.DateTimeFormat("en", { dateStyle: "long", timeZone: "UTC" }).format(new Date(`${date}T00:00:00Z`)),
+    updated: "Last updated", version: "Version", skip: "Skip to content", language: "Language",
+    owner: "Controller", contact: "Contact", legalCenter: "Legal Center", sitePrivacy: "Website Privacy",
+    siteTerms: "General Terms", cookies: "Cookies", rights: "Data Subject Rights", privacy: "Privacy Policy",
+    terms: "Terms of Use", deletion: "Data Deletion", productDocuments: "Documents specific to the Android application.",
+    technicalNote: "Technical and informational documentation. It is not a promise of absolute legal compliance.",
+    centerSubtitle: "Privacy, terms and rights for each product", siteLabel: "Website", rightsBlurb: "How to exercise data protection rights.",
+    navLabel: "Legal navigation", pt: "Português", en: "English"
+  }
+};
+
+const sitePairs = [
+  ["legalCenter", "legalCenter"], ["sitePrivacy", "sitePrivacy"], ["siteTerms", "siteTerms"],
+  ["cookies", "cookies"], ["rights", "rights"]
 ];
+const productPairs = [["privacy", "privacy"], ["terms", "terms"], ["deletion", "deletion"]];
+const url = route => `${site.domain}${route}`;
+const fileFromRoute = route => route === "/" ? "index.html" : `${route.replace(/^\//, "")}${route.endsWith("/") ? "index.html" : ""}`;
+const productParties = product => partiesInventory.thirdParties.filter(item => item.products.includes(product.slug));
 
-function nav(current) {
-  return `<nav class="site-nav" aria-label="Navegação jurídica"><div class="container"><ul>${navItems.map(([href, label]) => `<li><a href="${href}"${current === href ? ' aria-current="page"' : ""}>${label}</a></li>`).join("")}</ul></div></nav>`;
+function alternateFor(route, locale, product) {
+  const other = locale === "pt-BR" ? "en" : "pt-BR";
+  for (const [ptKey, enKey] of sitePairs) {
+    const key = locale === "pt-BR" ? ptKey : enKey;
+    if (site.routes[locale][key] === route) return site.routes[other][other === "pt-BR" ? ptKey : enKey];
+  }
+  if (product) {
+    for (const [ptKey, enKey] of productPairs) {
+      const key = locale === "pt-BR" ? ptKey : enKey;
+      if (product.routes[locale][key] === route) return product.routes[other][other === "pt-BR" ? ptKey : enKey];
+    }
+  }
+  return site.routes[other].legalCenter;
 }
 
-function footer() {
-  return `<footer class="site-footer"><div class="container footer-content"><ul class="footer-links"><li><a href="/legal/">Centro Jurídico</a></li><li><a href="/apps/papum/privacidade.html">Política de Privacidade</a></li><li><a href="/apps/papum/termos.html">Termos de Uso</a></li><li><a href="/legal/direitos-dos-titulares.html">Direitos dos Titulares</a></li><li><a href="mailto:${contact}">Contato</a></li></ul><p>Responsável: Daniel Spalla Magalhães</p><p><small>Documentação técnica e informativa. Não representa promessa de conformidade jurídica absoluta.</small></p></div></footer>`;
+function nav(locale, current, product) {
+  const t = copy[locale];
+  const sr = site.routes[locale];
+  const pr = product?.routes?.[locale];
+  const items = [[sr.legalCenter, t.legalCenter]];
+  if (product) items.push([pr.privacy, `${t.privacy} — ${product.name}`], [pr.terms, `${t.terms} — ${product.name}`]);
+  items.push([sr.rights, t.rights]);
+  return `<nav class="site-nav" aria-label="${t.navLabel}"><div class="container"><ul>${items.map(([href, label]) => `<li><a href="${href}"${current === href ? ' aria-current="page"' : ""}>${label}</a></li>`).join("")}</ul></div></nav>`;
 }
 
-function page({ title, subtitle, route, current = route, body, description = subtitle, canonical = `${domain}${route}` }) {
+function footer(locale, product) {
+  const t = copy[locale];
+  const sr = site.routes[locale];
+  const contact = product?.contacts?.privacy ?? site.contacts.privacy;
+  const links = [[sr.legalCenter, t.legalCenter], [sr.sitePrivacy, t.sitePrivacy], [sr.siteTerms, t.siteTerms], [sr.rights, t.rights]];
+  return `<footer class="site-footer"><div class="container footer-content"><ul class="footer-links">${links.map(([href, label]) => `<li><a href="${href}">${label}</a></li>`).join("")}<li><a href="mailto:${contact}">${t.contact}</a></li></ul><p>${t.owner}: ${site.owner}</p><p><small>${t.technicalNote}</small></p></div></footer>`;
+}
+
+function page({ locale, title, subtitle, route, body, product, canonical = url(route), robots = "index, follow", pairRoute, ptAlternate, enAlternate }) {
+  const t = copy[locale];
+  const ptRoute = ptAlternate ?? (locale === "pt-BR" ? route : pairRoute);
+  const enRoute = enAlternate ?? (locale === "en" ? route : pairRoute);
   return `<!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="${locale}">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>${title} | Daniel Spalla</title>
-  <meta name="description" content="${description}" />
-  <meta name="author" content="Daniel Spalla Magalhães" />
-  <meta name="robots" content="index, follow" />
+  <meta name="description" content="${subtitle}" />
+  <meta name="author" content="${site.owner}" />
+  <meta name="robots" content="${robots}" />
   <link rel="canonical" href="${canonical}" />
+  <link rel="alternate" hreflang="pt-BR" href="${url(ptRoute)}" />
+  <link rel="alternate" hreflang="en" href="${url(enRoute)}" />
+  <link rel="alternate" hreflang="x-default" href="${url(ptRoute)}" />
   <link rel="stylesheet" href="/css/style.css" />
   <link rel="icon" href="/imagens/favicon.svg" type="image/svg+xml" />
 </head>
 <body>
-  <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
-  <header class="site-header"><div class="container header-content"><p class="eyebrow">danielspalla.com.br</p><h1>${title}</h1><p class="subtitle">${subtitle}</p></div></header>
-  ${nav(current)}
-  <main id="conteudo"><div class="container">${body}</div></main>
-  ${footer()}
+  <a class="skip-link" href="#content">${t.skip}</a>
+  <header class="site-header"><div class="container header-content"><p class="eyebrow">danielspalla.com.br</p><h1>${title}</h1><p class="subtitle">${subtitle}</p><nav class="language-switcher" aria-label="${t.language}"><a href="${ptRoute}"${locale === "pt-BR" ? ' aria-current="true"' : ""}>${t.pt}</a> | <a href="${enRoute}"${locale === "en" ? ' aria-current="true"' : ""}>${t.en}</a></nav></div></header>
+  ${nav(locale, route, product)}
+  <main id="content"><div class="container">${body}</div></main>
+  ${footer(locale, product)}
 </body>
 </html>
 `;
 }
 
-const meta = `<p class="meta"><span><strong>Última atualização:</strong> ${date}</span><span><strong>Versão:</strong> ${version}</span></p>`;
+const meta = (product, locale) => `<p class="meta"><span><strong>${copy[locale].updated}:</strong> ${copy[locale].date(product.effectiveDate)}</span><span><strong>${copy[locale].version}:</strong> ${product.version}</span></p>`;
 
-const papumPrivacy = `<article class="document">
-${meta}
-<p class="summary"><strong>Resumo:</strong> o PAPUM não exige conta e não mantém um banco próprio de perfis. Número de telefone, mensagem e anexos escolhidos pelo usuário são tratados no dispositivo e encaminhados ao WhatsApp ou a outro aplicativo somente por iniciativa do usuário. AdMob e Google Play Billing processam dados técnicos ou transacionais conforme suas próprias políticas.</p>
-<h2>1. Objetivo e escopo</h2>
-<p>Esta Política de Privacidade explica como o aplicativo PAPUM, identificado no Android pelo pacote <code>br.com.danielspalla.papumchat</code>, trata informações durante sua instalação e utilização. O aplicativo é disponibilizado por Daniel Spalla Magalhães.</p>
-<p>Esta política cobre o PAPUM e os serviços de terceiros integrados ao aplicativo. Outros produtos possuem documentos próprios no <a href="/legal/">Centro Jurídico</a>.</p>
-<h2>2. Informações que o PAPUM não coleta diretamente</h2>
-<p>O PAPUM não exige cadastro ou criação de conta e não solicita diretamente nome, endereço de e-mail, fotografia de perfil ou lista de contatos. O desenvolvedor não mantém banco de dados próprio de contas ou perfis de usuários do PAPUM.</p>
-<p>Para abrir uma conversa, o usuário pode informar um número de telefone e uma mensagem opcional. Esses dados são usados no dispositivo para montar a ação escolhida e abrir o WhatsApp. A auditoria do código não encontrou envio desses campos a servidor próprio do desenvolvedor.</p>
-<h2>3. Dados locais, anexos e compartilhamento iniciado pelo usuário</h2>
-<p>O aplicativo armazena localmente preferências funcionais, quantidade de créditos e estado de benefícios ou assinatura. Esses registros permanecem no dispositivo e podem ser apagados nas configurações do Android.</p>
-<p>Quando o usuário seleciona uma imagem ou arquivo, o PAPUM usa os recursos de seleção e compartilhamento do Android para entregar o conteúdo ao aplicativo escolhido. O desenvolvedor não recebe uma cópia em servidor próprio. O aplicativo declara permissão de leitura de armazenamento somente para versões do Android até a API 32.</p>
-<p>O tratamento posterior pelo WhatsApp ou por outro aplicativo escolhido pelo usuário é regido pelas políticas desse terceiro.</p>
-<h2>4. Publicidade e Google AdMob</h2>
-<p>O PAPUM utiliza o Google AdMob para exibir anúncios a usuários sem benefício de remoção de publicidade ativo. Por meio do Google Mobile Ads SDK, o Google pode coletar ou compartilhar automaticamente informações técnicas, dependendo do dispositivo, região, configuração do aplicativo e escolhas de privacidade.</p>
-<p>Segundo a documentação do fornecedor, essas informações podem incluir endereço IP para estimar localização aproximada; interações com o aplicativo e anúncios; dados de diagnóstico e desempenho; e identificadores do dispositivo, como o identificador de publicidade e identificadores definidos pelo app.</p>
-<p>Esses dados podem ser usados para exibir, limitar e medir anúncios, personalizar publicidade quando permitido, produzir métricas, detectar fraude e proteger os serviços. O desenvolvedor não usa essas informações para identificar o usuário diretamente pelo nome.</p>
-<h2>5. Compras e assinaturas no Google Play</h2>
-<p>O PAPUM oferece créditos avulsos e assinaturas de envios ilimitados sem publicidade. O pagamento, a renovação, a validação e o gerenciamento das compras são processados pelo Google Play. O desenvolvedor não recebe os dados completos do cartão do usuário.</p>
-<p>O aplicativo consulta o Google Play para exibir produtos, confirmar compras, restaurar direitos e verificar assinaturas ativas. Informações locais sobre créditos e benefícios são mantidas no dispositivo. Histórico de pagamentos, método de pagamento e obrigações de retenção do Google seguem a política do próprio fornecedor.</p>
-<h2>6. Finalidades e bases legais</h2>
-<p>Quando aplicável ao tratamento sob responsabilidade do desenvolvedor, as operações podem se apoiar na execução do serviço solicitado pelo usuário, na execução de contrato para compras e assinaturas, no cumprimento de obrigação legal, no legítimo interesse para segurança e prevenção de fraude e no consentimento quando a legislação exigir.</p>
-<p>Publicidade personalizada e outros tratamentos dependentes de consentimento devem respeitar as escolhas apresentadas ao usuário. Esta política não substitui um mecanismo de consentimento quando ele for obrigatório.</p>
-<h2>7. Compartilhamento e terceiros</h2>
-<p>O desenvolvedor não vende dados pessoais. Dados técnicos de publicidade podem ser transmitidos ao Google e, conforme a configuração do AdMob, a fornecedores autorizados de tecnologia publicitária. Compras e assinaturas são tratadas pelo Google Play. Conteúdo enviado ao WhatsApp ou a outro aplicativo é compartilhado porque o usuário iniciou essa ação.</p>
-<ul><li><a href="https://policies.google.com/privacy?hl=pt-BR">Política de Privacidade do Google</a></li><li><a href="https://policies.google.com/technologies/ads?hl=pt-BR">Tecnologias de publicidade do Google</a></li><li><a href="https://myadcenter.google.com/?hl=pt-BR">Minha Central de Anúncios do Google</a></li><li><a href="https://www.whatsapp.com/legal/privacy-policy">Política de Privacidade do WhatsApp</a></li></ul>
-<h2>8. Retenção e exclusão</h2>
-<p>O desenvolvedor não armazena contas ou perfis pessoais do PAPUM. Preferências, créditos e benefícios locais permanecem no dispositivo até serem apagados pelo usuário ou pela desinstalação. O Google e outros fornecedores mantêm dados conforme seus próprios prazos, configurações e obrigações legais.</p>
-<p>Veja as instruções em <a href="/apps/papum/exclusao-de-dados.html">Exclusão de dados do PAPUM</a>. O desenvolvedor não pode apagar diretamente dados mantidos de forma independente pelo Google, WhatsApp ou outros aplicativos.</p>
-<h2>9. Segurança</h2>
-<p>São adotadas medidas razoáveis para reduzir riscos de acesso, alteração, divulgação ou destruição indevida. Serviços do Google usam mecanismos de proteção em trânsito conforme a documentação do fornecedor. Nenhum sistema é totalmente imune a incidentes.</p>
-<h2>10. Escolhas e direitos do usuário</h2>
-<p>O usuário pode apagar dados locais, desinstalar o app, revisar permissões, gerenciar o identificador de publicidade, ajustar a personalização de anúncios e administrar compras e assinaturas no Google Play.</p>
-<p>Nos limites da legislação aplicável, o titular pode solicitar confirmação, acesso, correção, informação sobre compartilhamento, oposição, portabilidade quando aplicável e eliminação de dados tratados com base em consentimento, observadas as exceções legais. Consulte <a href="/legal/direitos-dos-titulares.html">Direitos dos Titulares</a>.</p>
-<h2>11. Crianças e adolescentes</h2>
-<p>Esta política não define nem altera o público-alvo ou a classificação etária declarados no Google Play. Qualquer oferta do PAPUM a crianças ou público misto exige configuração compatível dos anúncios e revisão específica das Políticas para Famílias. Pais ou responsáveis podem entrar em contato se acreditarem que houve tratamento inadequado de dados de menor.</p>
-<h2>12. Transferências internacionais</h2>
-<p>Google, WhatsApp e outros fornecedores podem processar informações em outros países. Nessas situações, o tratamento deve observar os mecanismos e salvaguardas aplicáveis.</p>
-<h2>13. Alterações e contato</h2>
-<p>Esta política poderá ser atualizada quando o aplicativo, seus SDKs ou requisitos legais mudarem. A data e a versão serão atualizadas nesta página.</p>
-<p>Para dúvidas ou solicitações de privacidade, escreva para <a href="mailto:${contact}">${contact}</a>. Para facilitar a análise, informe que a solicitação se refere ao PAPUM, sem enviar documentos ou dados sensíveis desnecessários.</p>
-</article>`;
+function privacyBody(product, locale) {
+  const p = product.routes[locale];
+  const sr = site.routes[locale];
+  const contact = product.contacts.privacy;
+  const partyLinks = productParties(product).map(item => `<li><a href="${item.privacyUrl[locale]}">${item.name}</a> — ${item.purpose[locale].join(", ")}</li>`).join("");
+  if (locale === "pt-BR") return `<article class="document">${meta(product, locale)}
+<p class="summary"><strong>Resumo:</strong> o ${product.name} não exige conta e não mantém banco próprio de perfis. Telefone, mensagem e anexos escolhidos pelo usuário são tratados no dispositivo e enviados ao WhatsApp ou a outro aplicativo somente por iniciativa do usuário. Serviços de publicidade e cobrança podem tratar dados técnicos ou transacionais conforme suas próprias políticas.</p>
+<h2>1. Objetivo e escopo</h2><p>Esta política explica como o aplicativo ${product.name}, pacote Android <code>${product.packageId}</code>, trata informações. O aplicativo é disponibilizado por ${site.owner}.</p><p>Outros produtos possuem documentos próprios no <a href="${sr.legalCenter}">Centro Jurídico</a>.</p>
+<h2>2. Informações que o aplicativo não coleta diretamente</h2><p>O ${product.name} não exige cadastro e não solicita diretamente nome, e-mail, fotografia de perfil ou lista de contatos. O desenvolvedor não mantém banco próprio de contas ou perfis.</p><p>Telefone e mensagem opcional são usados no dispositivo para montar a ação escolhida. A auditoria do código não encontrou envio desses campos a servidor próprio do desenvolvedor.</p>
+<h2>3. Dados locais e compartilhamento iniciado pelo usuário</h2><p>Preferências funcionais, créditos e estado de benefícios ou assinatura ficam localmente no dispositivo. Imagens e arquivos selecionados são entregues ao aplicativo escolhido por recursos do Android; o desenvolvedor não recebe cópia em servidor próprio.</p>
+<h2>4. Publicidade</h2><p>O aplicativo usa ${product.advertising.provider}. O fornecedor pode tratar endereço IP para localização aproximada, interações, diagnósticos, desempenho e identificadores do dispositivo para exibir, limitar e medir anúncios, prevenir fraude e proteger serviços, conforme região, configuração e escolhas de privacidade.</p>
+<h2>5. Compras e assinaturas</h2><p>Créditos e assinaturas são processados por ${product.payments.provider}. O desenvolvedor não recebe os dados completos do cartão. O aplicativo consulta a plataforma para exibir produtos, confirmar compras, restaurar direitos e verificar assinaturas ativas.</p>
+<h2>6. Bases e finalidades</h2><p>Quando aplicável, o tratamento sob responsabilidade do desenvolvedor pode se apoiar na execução do serviço ou contrato, cumprimento de obrigação legal, legítimo interesse para segurança e prevenção de fraude e consentimento quando exigido.</p>
+<h2>7. Compartilhamento e terceiros</h2><p>O desenvolvedor não vende dados pessoais. Dados técnicos podem ser tratados pelos fornecedores integrados, e conteúdo chega ao aplicativo escolhido porque o usuário iniciou a ação.</p><ul>${partyLinks}</ul>
+<h2>8. Retenção e exclusão</h2><p>O desenvolvedor não armazena contas ou perfis pessoais. Dados locais permanecem até exclusão pelo usuário ou desinstalação. Fornecedores mantêm dados segundo seus próprios prazos e obrigações.</p><p>Veja <a href="${p.deletion}">Exclusão de Dados</a>.</p>
+<h2>9. Segurança</h2><p>São adotadas medidas razoáveis para reduzir riscos, mas nenhum sistema é totalmente imune a incidentes.</p>
+<h2>10. Escolhas e direitos</h2><p>O usuário pode apagar dados locais, desinstalar o aplicativo, revisar permissões, gerenciar publicidade e administrar compras e assinaturas. Consulte <a href="${sr.rights}">Direitos dos Titulares</a>.</p>
+<h2>11. Crianças e adolescentes</h2><p>Esta política não define nem altera o público-alvo ou a classificação etária no Google Play. Uma oferta a crianças ou público misto exige configuração de anúncios e revisão específica.</p>
+<h2>12. Transferências internacionais</h2><p>Fornecedores podem tratar informações em outros países, observados os mecanismos e salvaguardas aplicáveis.</p>
+<h2>13. Alterações e contato</h2><p>Esta política pode mudar quando o aplicativo, SDKs ou requisitos legais mudarem. Contato: <a href="mailto:${contact}">${contact}</a>.</p></article>`;
+  return `<article class="document">${meta(product, locale)}
+<p class="summary"><strong>Summary:</strong> ${product.name} does not require an account and does not maintain its own profile database. Phone numbers, messages, and attachments selected by the user are handled on the device and sent to WhatsApp or another app only at the user's initiative. Advertising and billing services may process technical or transactional data under their own policies.</p>
+<h2>1. Purpose and scope</h2><p>This policy explains how ${product.name}, Android package <code>${product.packageId}</code>, handles information. The app is provided by ${site.owner}.</p><p>Other products have their own documents in the <a href="${sr.legalCenter}">Legal Center</a>.</p>
+<h2>2. Information the app does not collect directly</h2><p>${product.name} does not require registration and does not directly request a name, email address, profile photo, or contact list. The developer does not maintain an account or user profile database.</p><p>A phone number and optional message are used on the device to prepare the requested action. The code audit found no transmission of these fields to the developer's own server.</p>
+<h2>3. Local data and user-initiated sharing</h2><p>Functional preferences, credits, and benefit or subscription status remain locally on the device. Selected images and files are delivered through Android sharing features; the developer does not receive a server copy.</p>
+<h2>4. Advertising</h2><p>The app uses ${product.advertising.provider}. Depending on region, configuration, and privacy choices, the provider may process an IP address for approximate location, interactions, diagnostics, performance data, and device identifiers to serve, limit, and measure ads, prevent fraud, and protect services.</p>
+<h2>5. Purchases and subscriptions</h2><p>Credits and subscriptions are processed by ${product.payments.provider}. The developer does not receive full card details. The app queries the platform to display products, confirm purchases, restore entitlements, and verify active subscriptions.</p>
+<h2>6. Purposes and legal bases</h2><p>Where applicable, processing under the developer's responsibility may rely on performance of the requested service or contract, compliance with legal obligations, legitimate interests in security and fraud prevention, and consent where required.</p>
+<h2>7. Sharing and third parties</h2><p>The developer does not sell personal data. Integrated providers may process technical data, and content reaches the selected app because the user initiated the action.</p><ul>${partyLinks}</ul>
+<h2>8. Retention and deletion</h2><p>The developer stores no accounts or personal profiles. Local data remains until the user deletes it or uninstalls the app. Providers retain data under their own schedules and obligations.</p><p>See <a href="${p.deletion}">Data Deletion</a>.</p>
+<h2>9. Security</h2><p>Reasonable safeguards are used to reduce risk, but no system is completely immune from incidents.</p>
+<h2>10. Choices and rights</h2><p>Users may clear local data, uninstall the app, review permissions, manage advertising choices, and administer purchases and subscriptions. See <a href="${sr.rights}">Data Subject Rights</a>.</p>
+<h2>11. Children and teenagers</h2><p>This policy does not define or change the target audience or age rating in Google Play. Offering the app to children or a mixed audience requires compatible ad settings and a specific review.</p>
+<h2>12. International transfers</h2><p>Providers may process information in other countries, subject to applicable transfer mechanisms and safeguards.</p>
+<h2>13. Changes and contact</h2><p>This policy may change when the app, its SDKs, or legal requirements change. Contact: <a href="mailto:${contact}">${contact}</a>.</p></article>`;
+}
 
-const papumTerms = `<article class="document">
-${meta}
-<h2>1. Aceitação</h2><p>Ao instalar ou usar o PAPUM, o usuário concorda com estes Termos de Uso. Se não concordar, deve deixar de utilizar o aplicativo.</p>
-<h2>2. Finalidade</h2><p>O PAPUM auxilia o usuário a iniciar conversas no WhatsApp sem salvar previamente o número na agenda e a compartilhar conteúdo por aplicativos instalados. O PAPUM não é afiliado, patrocinado ou administrado pelo WhatsApp ou pela Meta.</p>
-<h2>3. Uso adequado</h2><p>O usuário é responsável por informar corretamente o destinatário e por ter base legítima para qualquer mensagem ou arquivo enviado. É proibido usar o aplicativo para spam, fraude, assédio, conteúdo ilegal, violação de direitos ou tentativa de contornar regras de terceiros.</p>
-<h2>4. Serviços de terceiros</h2><p>O funcionamento de conversas, pagamentos, anúncios e compartilhamento depende de Android, Google Play, Google AdMob, WhatsApp e outros aplicativos escolhidos pelo usuário. Esses serviços possuem termos próprios e podem alterar ou interromper funcionalidades.</p>
-<h2>5. Publicidade</h2><p>A versão gratuita pode exibir anúncios fornecidos pelo Google AdMob. A disponibilidade e o formato dos anúncios podem variar. Assinaturas ou benefícios anunciados como “sem publicidade” removem os anúncios do PAPUM enquanto o direito estiver ativo, sem controlar publicidade exibida por terceiros.</p>
-<h2>6. Compras, créditos e assinaturas</h2><p>Compras avulsas e assinaturas são oferecidas e cobradas pelo Google Play. Preço, moeda, impostos, período, eventual teste, renovação e condições exibidas na tela de compra prevalecem para a transação.</p><p>Assinaturas podem se renovar automaticamente até o cancelamento pelo usuário nas configurações do Google Play. O cancelamento interrompe renovações futuras e não implica reembolso automático do período já cobrado. Pedidos de reembolso seguem as regras e os canais do Google Play e a legislação aplicável.</p><p>Créditos consumíveis são vinculados à instalação e ao estado local do aplicativo, salvo restauração tecnicamente oferecida pelo Google Play. Limpar dados ou trocar de dispositivo pode afetar créditos locais. Assinaturas ativas podem ser consultadas e restauradas pelo Google Play.</p>
-<h2>7. Licença e propriedade intelectual</h2><p>O usuário recebe licença pessoal, limitada, revogável, não exclusiva e intransferível para utilizar o PAPUM de acordo com estes termos. Marcas, código, identidade visual e demais elementos permanecem com seus respectivos titulares.</p>
-<h2>8. Disponibilidade e alterações</h2><p>O aplicativo pode receber correções, mudanças ou descontinuação. Não há garantia de disponibilidade ininterrupta, compatibilidade com todos os dispositivos ou funcionamento permanente de integrações de terceiros.</p>
-<h2>9. Responsabilidade</h2><p>Dentro dos limites legais, o desenvolvedor não responde pelo conteúdo enviado pelo usuário, pela conduta do destinatário, por indisponibilidade de terceiros ou por danos decorrentes de uso contrário a estes termos. Nada nestes termos exclui direitos que não possam ser afastados pela legislação de defesa do consumidor.</p>
-<h2>10. Privacidade</h2><p>O tratamento de informações é explicado na <a href="/apps/papum/privacidade.html">Política de Privacidade do PAPUM</a>.</p>
-<h2>11. Alterações e legislação</h2><p>Estes termos podem ser atualizados para refletir mudanças no produto ou na legislação. Aplica-se a legislação brasileira, sem afastar foro ou direitos obrigatórios do consumidor.</p>
-<h2>12. Contato</h2><p>Dúvidas podem ser enviadas para <a href="mailto:${contact}">${contact}</a>.</p>
-</article>`;
+function termsBody(product, locale) {
+  const p = product.routes[locale];
+  const contact = product.contacts.support;
+  if (locale === "pt-BR") return `<article class="document">${meta(product, locale)}<h2>1. Aceitação</h2><p>Ao instalar ou usar o ${product.name}, o usuário concorda com estes Termos de Uso.</p><h2>2. Finalidade</h2><p>O aplicativo auxilia a iniciar conversas no WhatsApp sem salvar previamente o número e a compartilhar conteúdo. Não é afiliado, patrocinado ou administrado pelo WhatsApp ou pela Meta.</p><h2>3. Uso adequado</h2><p>O usuário responde pelo destinatário e pela legitimidade do conteúdo. São proibidos spam, fraude, assédio, conteúdo ilegal e violação de direitos.</p><h2>4. Terceiros</h2><p>Conversas, pagamentos, anúncios e compartilhamento dependem de Android, Google Play, Google AdMob, WhatsApp e aplicativos escolhidos pelo usuário.</p><h2>5. Publicidade</h2><p>A versão gratuita pode exibir anúncios. Um benefício sem publicidade remove anúncios do ${product.name} enquanto ativo, sem controlar anúncios de terceiros.</p><h2>6. Compras, créditos e assinaturas</h2><p>Compras e assinaturas são cobradas pelo Google Play. Condições exibidas na compra prevalecem. Assinaturas podem renovar automaticamente até cancelamento no Google Play. Limpar dados ou trocar de dispositivo pode afetar créditos locais.</p><h2>7. Licença</h2><p>É concedida licença pessoal, limitada, revogável, não exclusiva e intransferível.</p><h2>8. Disponibilidade</h2><p>O aplicativo e integrações podem mudar, ser interrompidos ou descontinuados.</p><h2>9. Responsabilidade</h2><p>Nos limites legais, o desenvolvedor não responde por conteúdo enviado pelo usuário ou indisponibilidade de terceiros. Direitos obrigatórios do consumidor permanecem preservados.</p><h2>10. Privacidade</h2><p>Consulte a <a href="${p.privacy}">Política de Privacidade</a>.</p><h2>11. Legislação</h2><p>Aplica-se a legislação brasileira, sem afastar direitos e foros obrigatórios do consumidor.</p><h2>12. Contato</h2><p><a href="mailto:${contact}">${contact}</a></p></article>`;
+  return `<article class="document">${meta(product, locale)}<h2>1. Acceptance</h2><p>By installing or using ${product.name}, the user agrees to these Terms of Use.</p><h2>2. Purpose</h2><p>The app helps users start WhatsApp conversations without first saving a number and share content. It is not affiliated with, sponsored by, or administered by WhatsApp or Meta.</p><h2>3. Acceptable use</h2><p>Users are responsible for the recipient and legitimacy of content. Spam, fraud, harassment, illegal content, and infringement are prohibited.</p><h2>4. Third-party services</h2><p>Conversations, payments, ads, and sharing depend on Android, Google Play, Google AdMob, WhatsApp, and apps selected by the user.</p><h2>5. Advertising</h2><p>The free version may display ads. An ad-free benefit removes ads from ${product.name} while active but does not control third-party ads.</p><h2>6. Purchases, credits, and subscriptions</h2><p>Google Play charges for purchases and subscriptions. Terms shown at checkout govern the transaction. Subscriptions may renew automatically until canceled through Google Play. Clearing data or changing devices may affect local credits.</p><h2>7. License</h2><p>A personal, limited, revocable, non-exclusive, and non-transferable license is granted.</p><h2>8. Availability</h2><p>The app and integrations may change, be interrupted, or be discontinued.</p><h2>9. Liability</h2><p>To the extent permitted by law, the developer is not responsible for user-submitted content or third-party outages. Mandatory consumer rights remain unaffected.</p><h2>10. Privacy</h2><p>See the <a href="${p.privacy}">Privacy Policy</a>.</p><h2>11. Governing law</h2><p>Brazilian law applies without limiting mandatory consumer rights or forums.</p><h2>12. Contact</h2><p><a href="mailto:${contact}">${contact}</a></p></article>`;
+}
 
-const deletion = `<article class="document">
-${meta}
-<p class="notice"><strong>O PAPUM não cria contas de usuário.</strong> Portanto, não há uma conta PAPUM armazenada em servidor próprio para excluir.</p>
-<h2>Apagar dados locais</h2><p>Preferências, créditos e estado de benefícios podem permanecer no dispositivo. Para removê-los no Android:</p><ol><li>Abra <strong>Configurações</strong>.</li><li>Acesse <strong>Aplicativos</strong>.</li><li>Selecione <strong>PAPUM</strong>.</li><li>Abra <strong>Armazenamento</strong>.</li><li>Use <strong>Limpar dados</strong> ou <strong>Limpar armazenamento</strong>.</li></ol><p>Desinstalar o aplicativo também remove seus dados locais, de acordo com o comportamento do Android e eventuais configurações de backup do dispositivo.</p>
-<h2>Compras e assinaturas</h2><p>Compras e assinaturas são administradas pelo Google Play. Limpar dados do PAPUM não cancela uma assinatura. Para consultar ou cancelar, abra o Google Play, acesse <strong>Pagamentos e assinaturas</strong> e siga as opções da plataforma.</p>
-<h2>Dados de terceiros</h2><p>Dados tratados de forma independente pelo Google, WhatsApp ou outro aplicativo escolhido pelo usuário devem ser administrados pelos controles e canais do respectivo fornecedor. O desenvolvedor do PAPUM não pode excluir diretamente esses dados.</p>
-<h2>Solicitação de privacidade</h2><p>Se a solicitação não for resolvida pelos passos acima, escreva para <a href="mailto:${contact}">${contact}</a> e indique que se refere ao PAPUM. Não envie documento de identidade no primeiro contato. A necessidade de informação adicional será explicada se for indispensável para verificar a solicitação.</p>
-<p><a class="button" href="/apps/papum/privacidade.html">Ver Política de Privacidade</a></p>
-</article>`;
+function deletionBody(product, locale) {
+  const contact = product.contacts.privacy;
+  const p = product.routes[locale];
+  if (locale === "pt-BR") return `<article class="document">${meta(product, locale)}<p class="notice"><strong>O ${product.name} não cria contas.</strong> Não existe conta armazenada em servidor próprio para excluir.</p><h2>Apagar dados locais</h2><ol><li>Abra Configurações no Android.</li><li>Acesse Aplicativos e selecione ${product.name}.</li><li>Abra Armazenamento.</li><li>Use Limpar dados ou Limpar armazenamento.</li></ol><p>A desinstalação também remove dados locais, sujeito às configurações de backup do Android.</p><h2>Compras e assinaturas</h2><p>São administradas pelo Google Play. Limpar dados não cancela assinatura; use Pagamentos e assinaturas no Google Play.</p><h2>Dados de terceiros</h2><p>Dados mantidos de forma independente por Google, WhatsApp ou outro aplicativo devem ser administrados nos canais do respectivo fornecedor.</p><h2>Solicitação</h2><p>Escreva para <a href="mailto:${contact}">${contact}</a>. Não envie documento de identidade no primeiro contato.</p><p><a class="button" href="${p.privacy}">Ver Política de Privacidade</a></p></article>`;
+  return `<article class="document">${meta(product, locale)}<p class="notice"><strong>${product.name} does not create user accounts.</strong> There is no account on the developer's server to delete.</p><h2>Delete local data</h2><ol><li>Open Android Settings.</li><li>Open Apps and select ${product.name}.</li><li>Open Storage.</li><li>Choose Clear data or Clear storage.</li></ol><p>Uninstalling also removes local data, subject to Android backup settings.</p><h2>Purchases and subscriptions</h2><p>Google Play administers them. Clearing app data does not cancel a subscription; use Payments &amp; subscriptions in Google Play.</p><h2>Third-party data</h2><p>Data independently held by Google, WhatsApp, or another app must be managed through that provider's controls.</p><h2>Request</h2><p>Email <a href="mailto:${contact}">${contact}</a>. Do not send identity documents in the first message.</p><p><a class="button" href="${p.privacy}">View Privacy Policy</a></p></article>`;
+}
 
-const legalCenter = `<section class="grid" aria-label="Documentos disponíveis">
-<article class="card"><h2>PAPUM</h2><p>Documentos específicos do aplicativo Android.</p><p><a href="/apps/papum/privacidade.html">Privacidade</a> · <a href="/apps/papum/termos.html">Termos</a> · <a href="/apps/papum/exclusao-de-dados.html">Exclusão de dados</a></p></article>
-<article class="card"><h2>Site</h2><p>Informações gerais sobre este domínio.</p><p><a href="/legal/privacidade.html">Privacidade do site</a> · <a href="/legal/cookies.html">Cookies</a> · <a href="/legal/termos.html">Termos gerais</a></p></article>
-<article class="card"><h2>Direitos</h2><p>Como exercer direitos de proteção de dados.</p><p><a href="/legal/direitos-dos-titulares.html">Direitos dos Titulares</a></p></article>
-</section><article class="document" style="margin-top:1rem"><h2>Contato de privacidade</h2><p>Daniel Spalla Magalhães é o responsável indicado pelos produtos listados neste Centro Jurídico. Envie dúvidas para <a href="mailto:${contact}">${contact}</a>.</p><p>As políticas são específicas para cada produto porque aplicativos diferentes podem usar dados, SDKs e permissões diferentes.</p></article>`;
+function centerBody(locale) {
+  const t = copy[locale];
+  const sr = site.routes[locale];
+  const cards = products.map(product => { const pr = product.routes[locale]; return `<article class="card"><h2>${product.name}</h2><p>${t.productDocuments}</p><p><a href="${pr.privacy}">${t.privacy}</a> · <a href="${pr.terms}">${t.terms}</a> · <a href="${pr.deletion}">${t.deletion}</a></p></article>`; }).join("");
+  return `<section class="grid" aria-label="${t.legalCenter}">${cards}<article class="card"><h2>${t.siteLabel}</h2><p><a href="${sr.sitePrivacy}">${t.sitePrivacy}</a> · <a href="${sr.cookies}">${t.cookies}</a> · <a href="${sr.siteTerms}">${t.siteTerms}</a></p></article><article class="card"><h2>${t.rights}</h2><p>${t.rightsBlurb}</p><p><a href="${sr.rights}">${t.rights}</a></p></article></section>`;
+}
 
-const sitePrivacy = `<article class="document">${meta}<h2>1. Escopo</h2><p>Este aviso descreve o funcionamento do site <strong>danielspalla.com.br</strong>. As práticas do aplicativo PAPUM estão em sua <a href="/apps/papum/privacidade.html">política específica</a>.</p><h2>2. Funcionamento do site</h2><p>O site entrega páginas HTML estáticas e não possui cadastro, formulário ou banco de dados de visitantes. Não foi instalado código próprio de analytics, AdSense ou rastreamento nas páginas jurídicas.</p><h2>3. Dados técnicos de hospedagem</h2><p>GitHub Pages e Cloudflare participam da hospedagem, entrega e proteção do domínio. Como parte da operação da internet, esses fornecedores podem processar endereço IP, data e hora, URL solicitada, informações do navegador e registros de segurança conforme suas próprias políticas.</p><h2>4. Cookies</h2><p>O site não define cookies de aplicação para as páginas jurídicas. Recursos estritamente necessários de rede ou segurança eventualmente fornecidos pela infraestrutura podem seguir as políticas dos respectivos fornecedores. Veja a <a href="/legal/cookies.html">Política de Cookies</a>.</p><h2>5. Links externos</h2><p>Links para Google, WhatsApp e outros sites levam a serviços independentes. O tratamento realizado depois da navegação segue a política do destino.</p><h2>6. Direitos e contato</h2><p>Consulte <a href="/legal/direitos-dos-titulares.html">Direitos dos Titulares</a> ou escreva para <a href="mailto:${contact}">${contact}</a>.</p></article>`;
+function siteBody(kind, locale) {
+  const t = copy[locale];
+  const contact = site.contacts.privacy;
+  const cloudflare = partiesInventory.thirdParties.find(item => item.name === "Cloudflare");
+  const hosting = locale === "pt-BR" ? `GitHub Pages hospeda o site e Cloudflare atua como proxy, entrega e proteção do domínio. Esses fornecedores podem tratar IP, data, hora, URL, navegador e registros de segurança conforme suas políticas.` : `GitHub Pages hosts the site and Cloudflare proxies, delivers, and protects the domain. These providers may process IP addresses, date and time, requested URLs, browser information, and security logs under their policies.`;
+  const texts = locale === "pt-BR" ? {
+    sitePrivacy: `<h2>1. Escopo</h2><p>Este aviso descreve o site danielspalla.com.br. Cada aplicativo possui política específica.</p><h2>2. Funcionamento</h2><p>O site entrega HTML estático, sem cadastro, formulário, banco de visitantes, analytics ou publicidade nas páginas jurídicas.</p><h2>3. Infraestrutura</h2><p>${hosting}</p><p><a href="${cloudflare.privacyUrl[locale]}">Política da Cloudflare</a></p><h2>4. Direitos e contato</h2><p><a href="mailto:${contact}">${contact}</a></p>`,
+    siteTerms: `<h2>1. Uso</h2><p>O domínio oferece informações institucionais, jurídicas e de suporte, sem cadastro.</p><h2>2. Conteúdo</h2><p>Os textos refletem o comportamento técnico auditado, mas não são consultoria jurídica individual.</p><h2>3. Uso adequado</h2><p>É proibido interferir na disponibilidade, explorar falhas ou automatizar tráfego abusivo.</p><h2>4. Disponibilidade</h2><p>O site pode ser atualizado ou interrompido.</p><h2>5. Contato</h2><p><a href="mailto:${contact}">${contact}</a></p>`,
+    cookies: `<h2>1. Situação atual</h2><p>As páginas jurídicas são HTML estático e não usam cookies próprios não essenciais, analytics ou publicidade.</p><h2>2. Infraestrutura</h2><p>${hosting}</p><h2>3. Links externos</h2><p>Sites de destino podem usar cookies segundo suas próprias políticas.</p><h2>4. Mudanças</h2><p>Se cookies não essenciais forem adicionados, esta política e os mecanismos de escolha serão revistos.</p>`,
+    rights: `<h2>Seus direitos</h2><p>A LGPD pode assegurar confirmação, acesso, correção, anonimização, bloqueio, eliminação, portabilidade quando regulamentada, informação, revogação de consentimento, oposição e revisão de decisões automatizadas.</p><h2>Como solicitar</h2><p>Escreva para <a href="mailto:${contact}">${contact}</a>, indique o produto e descreva o pedido. Não envie documento ou dado sensível no primeiro contato.</p><h2>Limites práticos</h2><p>Dados apenas no dispositivo devem ser apagados pelo usuário. Dados de controladores independentes precisam ser tratados com esses fornecedores.</p>`
+  } : {
+    sitePrivacy: `<h2>1. Scope</h2><p>This notice describes danielspalla.com.br. Each app has its own policy.</p><h2>2. Operation</h2><p>The site serves static HTML with no registration, forms, visitor database, analytics, or advertising on legal pages.</p><h2>3. Infrastructure</h2><p>${hosting}</p><p><a href="${cloudflare.privacyUrl[locale]}">Cloudflare Privacy Policy</a></p><h2>4. Rights and contact</h2><p><a href="mailto:${contact}">${contact}</a></p>`,
+    siteTerms: `<h2>1. Use</h2><p>The domain provides institutional, legal, and support information without registration.</p><h2>2. Content</h2><p>The texts reflect audited technical behavior but are not individual legal advice.</p><h2>3. Acceptable use</h2><p>Interfering with availability, exploiting vulnerabilities, or automating abusive traffic is prohibited.</p><h2>4. Availability</h2><p>The site may be updated or interrupted.</p><h2>5. Contact</h2><p><a href="mailto:${contact}">${contact}</a></p>`,
+    cookies: `<h2>1. Current status</h2><p>The legal pages are static HTML and use no first-party non-essential cookies, analytics, or advertising.</p><h2>2. Infrastructure</h2><p>${hosting}</p><h2>3. External links</h2><p>Destination sites may use cookies under their own policies.</p><h2>4. Changes</h2><p>If non-essential cookies are added, this policy and choice mechanisms will be reviewed.</p>`,
+    rights: `<h2>Your rights</h2><p>Applicable law, including Brazil's LGPD, may provide rights of confirmation, access, correction, anonymization, blocking, deletion, portability when regulated, information, withdrawal of consent, objection, and review of automated decisions.</p><h2>How to request</h2><p>Email <a href="mailto:${contact}">${contact}</a>, identify the product, and describe the request. Do not send identity documents or sensitive data in the first message.</p><h2>Practical limits</h2><p>Data held only on the device must be deleted by the user. Data held by independent controllers must be addressed with those providers.</p>`
+  };
+  return `<article class="document"><p class="meta"><span><strong>${t.updated}:</strong> ${t.date(site.effectiveDate)}</span><span><strong>${t.version}:</strong> ${site.version}</span></p>${texts[kind]}</article>`;
+}
 
-const generalTerms = `<article class="document">${meta}<h2>1. Uso do domínio</h2><p>Este domínio disponibiliza informações institucionais, jurídicas e de suporte sobre produtos de Daniel Spalla Magalhães. O acesso é livre e não exige cadastro.</p><h2>2. Conteúdo informativo</h2><p>Os textos procuram refletir o comportamento técnico auditado, mas não constituem consultoria jurídica individual nem promessa de conformidade absoluta.</p><h2>3. Uso adequado</h2><p>Não é permitido tentar interferir na disponibilidade do site, explorar falhas, automatizar tráfego abusivo ou reutilizar marcas e conteúdo em violação à legislação.</p><h2>4. Links e serviços externos</h2><p>Sites externos possuem termos próprios. A inclusão de link não significa controle sobre o serviço de destino.</p><h2>5. Disponibilidade</h2><p>O site pode ser atualizado, movido ou temporariamente interrompido. As URLs oficiais dos produtos serão preservadas sempre que tecnicamente possível.</p><h2>6. Contato</h2><p>Escreva para <a href="mailto:${contact}">${contact}</a>.</p></article>`;
+const pages = [];
+for (const locale of site.locales) {
+  const sr = site.routes[locale];
+  const other = locale === "pt-BR" ? "en" : "pt-BR";
+  const titles = copy[locale];
+  for (const kind of ["legalCenter", "sitePrivacy", "siteTerms", "cookies", "rights"]) {
+    const route = sr[kind];
+    const pairRoute = site.routes[other][kind];
+    const title = kind === "legalCenter" ? titles.legalCenter : titles[kind];
+    const body = kind === "legalCenter" ? centerBody(locale) : siteBody(kind, locale);
+    pages.push([fileFromRoute(route), page({ locale, title, subtitle: kind === "legalCenter" ? titles.centerSubtitle : title, route, pairRoute, body })]);
+  }
+  for (const product of products.filter(item => item.locales.includes(locale))) {
+    const pr = product.routes[locale];
+    for (const kind of product.documents) {
+      const route = pr[kind];
+      const pairRoute = product.routes[other][kind];
+      const title = `${titles[kind]} — ${product.name}`;
+      const body = kind === "privacy" ? privacyBody(product, locale) : kind === "terms" ? termsBody(product, locale) : deletionBody(product, locale);
+      pages.push([fileFromRoute(route), page({ locale, title, subtitle: `${product.name} — Android`, route, pairRoute, product, body })]);
+    }
+  }
+}
 
-const cookies = `<article class="document">${meta}<h2>1. Situação atual</h2><p>As páginas jurídicas deste domínio são HTML estático. Não há banner de cookies porque não foi identificado uso próprio de cookies não essenciais, analytics ou publicidade nessas páginas.</p><h2>2. Infraestrutura</h2><p>GitHub Pages e Cloudflare entregam e protegem o site. Esses fornecedores podem usar recursos técnicos estritamente necessários, registros de rede ou mecanismos de segurança conforme suas políticas e a configuração da infraestrutura.</p><h2>3. Links externos</h2><p>Ao abrir um link para outro site, o destino poderá usar cookies de acordo com sua própria política. Esses cookies não são definidos por esta página.</p><h2>4. Mudanças futuras</h2><p>Se analytics, publicidade ou cookies não essenciais forem adicionados, esta política e os mecanismos de escolha serão revisados antes ou junto da ativação.</p><h2>5. Contato</h2><p>Dúvidas: <a href="mailto:${contact}">${contact}</a>.</p></article>`;
-
-const rights = `<article class="document">${meta}<h2>Seus direitos</h2><p>A legislação aplicável, incluindo a LGPD, pode assegurar confirmação de tratamento, acesso, correção, anonimização, bloqueio ou eliminação em situações cabíveis, portabilidade quando regulamentada, informação sobre compartilhamento, revogação do consentimento, oposição e revisão de decisões automatizadas.</p><h2>Como solicitar</h2><p>Envie a solicitação para <a href="mailto:${contact}">${contact}</a>, indique o produto e descreva objetivamente o pedido. Não envie documento ou dado sensível no primeiro contato. Se for necessário confirmar identidade, será solicitado apenas o mínimo adequado ao risco.</p><h2>Limites práticos</h2><p>O PAPUM não possui conta nem banco próprio de perfis. Dados guardados somente no dispositivo devem ser apagados pelo próprio usuário. Dados mantidos por Google, WhatsApp ou outros controladores independentes precisam ser tratados nos canais desses fornecedores.</p><h2>Prazo e resposta</h2><p>A solicitação será confirmada e analisada conforme a legislação aplicável. Pedidos manifestamente excessivos, impossíveis de verificar ou referentes exclusivamente a terceiros poderão exigir esclarecimento ou encaminhamento ao fornecedor responsável.</p><h2>Autoridade competente</h2><p>Se a questão não for resolvida, o titular pode conhecer os canais da <a href="https://www.gov.br/anpd/pt-br/assuntos/titular-de-dados-1/direito-dos-titulares">Autoridade Nacional de Proteção de Dados</a>.</p></article>`;
-
-const compatibility = `<article class="document">${meta}<h2>Endereço atualizado</h2><p class="notice">Esta rota antiga foi mantida por compatibilidade. A política oficial e atual do PAPUM está disponível no endereço abaixo, com conteúdo HTML acessível sem JavaScript.</p><p><a class="button" href="/apps/papum/privacidade.html">Abrir Política de Privacidade do PAPUM</a></p><p>Contato: <a href="mailto:${contact}">${contact}</a>.</p></article>`;
-
-const pages = [
-  ["index.html", page({ title: "Política de Privacidade do PAPUM", subtitle: "Aplicativo Android PAPUM", route: "/", current: "/apps/papum/privacidade.html", canonical: `${domain}/`, description: "Política de Privacidade do aplicativo PAPUM.", body: papumPrivacy })],
-  ["paginas/index.html", page({ title: "Política de Privacidade do PAPUM", subtitle: "Página de compatibilidade", route: "/paginas/", current: "/apps/papum/privacidade.html", body: compatibility })],
-  ["legal/index.html", page({ title: "Centro Jurídico", subtitle: "Privacidade, termos e direitos para cada produto", route: "/legal/", body: legalCenter })],
-  ["legal/privacidade.html", page({ title: "Aviso de Privacidade do Site", subtitle: "danielspalla.com.br", route: "/legal/privacidade.html", body: sitePrivacy })],
-  ["legal/termos.html", page({ title: "Termos Gerais do Site", subtitle: "Condições de uso de danielspalla.com.br", route: "/legal/termos.html", body: generalTerms })],
-  ["legal/cookies.html", page({ title: "Política de Cookies", subtitle: "Situação atual das páginas jurídicas", route: "/legal/cookies.html", body: cookies })],
-  ["legal/direitos-dos-titulares.html", page({ title: "Direitos dos Titulares", subtitle: "Como exercer direitos relacionados a dados pessoais", route: "/legal/direitos-dos-titulares.html", current: "/legal/direitos-dos-titulares.html", body: rights })],
-  ["apps/papum/privacidade.html", page({ title: "Política de Privacidade do PAPUM", subtitle: "Aplicativo Android PAPUM", route: "/apps/papum/privacidade.html", current: "/apps/papum/privacidade.html", body: papumPrivacy })],
-  ["apps/papum/termos.html", page({ title: "Termos de Uso do PAPUM", subtitle: "Condições do aplicativo Android", route: "/apps/papum/termos.html", current: "/apps/papum/termos.html", body: papumTerms })],
-  ["apps/papum/exclusao-de-dados.html", page({ title: "Exclusão de Dados do PAPUM", subtitle: "Dados locais, compras e serviços de terceiros", route: "/apps/papum/exclusao-de-dados.html", body: deletion })]
-];
+const primary = products[0];
+const officialPt = primary.routes["pt-BR"].privacy;
+const officialEn = primary.routes.en.privacy;
+const compatibilityBody = privacyBody(primary, "pt-BR");
+pages.push(["index.html", page({ locale: "pt-BR", title: `${copy["pt-BR"].privacy} — ${primary.name}`, subtitle: `${primary.name} — Android`, route: "/", pairRoute: officialEn, ptAlternate: officialPt, enAlternate: officialEn, product: primary, canonical: url(officialPt), body: compatibilityBody })]);
+pages.push(["paginas/index.html", page({ locale: "pt-BR", title: `${copy["pt-BR"].privacy} — ${primary.name}`, subtitle: "Página de compatibilidade", route: "/paginas/", pairRoute: officialEn, ptAlternate: officialPt, enAlternate: officialEn, product: primary, canonical: url(officialPt), robots: "noindex, follow", body: `<article class="document"><p class="notice">Esta rota antiga é mantida por compatibilidade. A política oficial está no endereço abaixo.</p><p><a class="button" href="${officialPt}">Abrir Política de Privacidade</a></p></article>` })]);
 
 for (const [file, content] of pages) {
   const target = path.join(root, file);
@@ -154,9 +226,16 @@ for (const [file, content] of pages) {
   await writeFile(target, content, "utf8");
 }
 
-const sitemapRoutes = ["/", "/legal/", "/legal/privacidade.html", "/legal/termos.html", "/legal/cookies.html", "/legal/direitos-dos-titulares.html", "/apps/papum/privacidade.html", "/apps/papum/termos.html", "/apps/papum/exclusao-de-dados.html"];
-const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapRoutes.map(route => `  <url><loc>${domain}${route}</loc></url>`).join("\n")}\n</urlset>\n`;
+const canonicalRoutes = [];
+for (const locale of site.locales) {
+  canonicalRoutes.push(...Object.values(site.routes[locale]));
+  for (const product of products.filter(item => item.locales.includes(locale))) canonicalRoutes.push(...Object.values(product.routes[locale]));
+}
+const routePairs = new Map();
+for (const [kind] of sitePairs) routePairs.set(site.routes["pt-BR"][kind], [site.routes["pt-BR"][kind], site.routes.en[kind]]), routePairs.set(site.routes.en[kind], [site.routes["pt-BR"][kind], site.routes.en[kind]]);
+for (const product of products) for (const [kind] of productPairs) routePairs.set(product.routes["pt-BR"][kind], [product.routes["pt-BR"][kind], product.routes.en[kind]]), routePairs.set(product.routes.en[kind], [product.routes["pt-BR"][kind], product.routes.en[kind]]);
+const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${[...new Set(canonicalRoutes)].map(route => { const [pt, en] = routePairs.get(route); return `  <url>\n    <loc>${url(route)}</loc>\n    <xhtml:link rel="alternate" hreflang="pt-BR" href="${url(pt)}" />\n    <xhtml:link rel="alternate" hreflang="en" href="${url(en)}" />\n    <xhtml:link rel="alternate" hreflang="x-default" href="${url(pt)}" />\n  </url>`; }).join("\n")}\n</urlset>\n`;
 await writeFile(path.join(root, "sitemap.xml"), sitemap, "utf8");
-await writeFile(path.join(root, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${domain}/sitemap.xml\n`, "utf8");
+await writeFile(path.join(root, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${site.domain}/sitemap.xml\n`, "utf8");
 
-console.log(`Centro Jurídico gerado: ${pages.length} páginas públicas.`);
+console.log(`Centro Jurídico gerado: ${pages.length} páginas públicas em ${site.locales.join(", ")}.`);

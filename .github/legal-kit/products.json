@@ -1,25 +1,88 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
+  "site": {
+    "domain": "https://www.danielspalla.com.br",
+    "owner": "Daniel Spalla Magalhães",
+    "version": "1.1",
+    "effectiveDate": "2026-07-18",
+    "contacts": {
+      "privacy": "suporte@papumchat.com"
+    },
+    "locales": ["pt-BR", "en"],
+    "defaultLocale": "pt-BR",
+    "routes": {
+      "pt-BR": {
+        "legalCenter": "/legal/",
+        "sitePrivacy": "/legal/privacidade.html",
+        "siteTerms": "/legal/termos.html",
+        "cookies": "/legal/cookies.html",
+        "rights": "/legal/direitos-dos-titulares.html"
+      },
+      "en": {
+        "legalCenter": "/en/legal/",
+        "sitePrivacy": "/en/legal/privacy.html",
+        "siteTerms": "/en/legal/terms.html",
+        "cookies": "/en/legal/cookies.html",
+        "rights": "/en/legal/data-subject-rights.html"
+      }
+    }
+  },
   "products": [
     {
       "name": "PAPUM",
       "slug": "papum",
       "packageId": "br.com.danielspalla.papumchat",
       "platforms": ["Android"],
+      "locales": ["pt-BR", "en"],
+      "version": "1.1",
+      "effectiveDate": "2026-07-18",
+      "contacts": {
+        "privacy": "suporte@papumchat.com",
+        "support": "suporte@papumchat.com"
+      },
+      "routes": {
+        "pt-BR": {
+          "privacy": "/apps/papum/privacidade.html",
+          "terms": "/apps/papum/termos.html",
+          "deletion": "/apps/papum/exclusao-de-dados.html"
+        },
+        "en": {
+          "privacy": "/en/apps/papum/privacy.html",
+          "terms": "/en/apps/papum/terms.html",
+          "deletion": "/en/apps/papum/data-deletion.html"
+        }
+      },
+      "documents": ["privacy", "terms", "deletion"],
       "accounts": false,
-      "ads": true,
-      "payments": true,
+      "advertising": {
+        "enabled": true,
+        "provider": "Google AdMob / Google Mobile Ads SDK"
+      },
+      "payments": {
+        "enabled": true,
+        "provider": "Google Play Billing",
+        "credits": true
+      },
       "subscriptions": true,
       "analytics": false,
       "userGeneratedContent": false,
       "aiFeatures": false,
       "childrenAudience": "unconfirmed",
-      "privacyContact": "suporte@papumchat.com",
-      "privacyUrl": "https://www.danielspalla.com.br/apps/papum/privacidade.html",
-      "deletionUrl": "https://www.danielspalla.com.br/apps/papum/exclusao-de-dados.html",
+      "localData": ["functional preferences", "credits", "benefit and subscription status"],
+      "userInitiatedSharing": true,
+      "deletion": {
+        "serverAccount": false,
+        "localDataInstructions": true
+      },
+      "auditedServices": [
+        "Google AdMob / Google Mobile Ads SDK",
+        "Google Play Billing",
+        "WhatsApp"
+      ],
       "auditedSource": "C:/Users/spall/Documents/Papum/WidgetZap",
       "auditedCommit": null,
-      "auditDate": "2026-07-17"
+      "auditDate": "2026-07-17",
+      "publicationRequiresAuditedInventory": true
     }
   ]
 }

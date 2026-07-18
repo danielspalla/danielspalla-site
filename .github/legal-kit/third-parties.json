@@ -1,29 +1,65 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "thirdParties": [
     {
       "name": "Google AdMob / Google Mobile Ads SDK",
-      "purpose": ["publicidade", "medição", "segurança", "prevenção de fraude"],
+      "purpose": {
+        "pt-BR": ["publicidade", "medição", "segurança", "prevenção de fraude"],
+        "en": ["advertising", "measurement", "security", "fraud prevention"]
+      },
       "products": ["papum"],
-      "privacyUrl": "https://policies.google.com/privacy?hl=pt-BR"
+      "privacyUrl": {
+        "pt-BR": "https://policies.google.com/privacy?hl=pt-BR",
+        "en": "https://policies.google.com/privacy?hl=en"
+      }
     },
     {
       "name": "Google Play Billing",
-      "purpose": ["compras no aplicativo", "assinaturas", "validação e restauração de direitos"],
+      "purpose": {
+        "pt-BR": ["compras no aplicativo", "assinaturas", "validação e restauração de direitos"],
+        "en": ["in-app purchases", "subscriptions", "entitlement validation and restoration"]
+      },
       "products": ["papum"],
-      "privacyUrl": "https://policies.google.com/privacy?hl=pt-BR"
+      "privacyUrl": {
+        "pt-BR": "https://policies.google.com/privacy?hl=pt-BR",
+        "en": "https://policies.google.com/privacy?hl=en"
+      }
     },
     {
       "name": "WhatsApp",
-      "purpose": ["abrir conversa e compartilhar conteúdo por iniciativa do usuário"],
+      "purpose": {
+        "pt-BR": ["abrir conversa e compartilhar conteúdo por iniciativa do usuário"],
+        "en": ["open conversations and share content at the user's initiative"]
+      },
       "products": ["papum"],
-      "privacyUrl": "https://www.whatsapp.com/legal/privacy-policy"
+      "privacyUrl": {
+        "pt-BR": "https://www.whatsapp.com/legal/privacy-policy",
+        "en": "https://www.whatsapp.com/legal/privacy-policy"
+      }
     },
     {
-      "name": "GitHub Pages e Cloudflare",
-      "purpose": ["hospedagem, entrega e proteção do site"],
+      "name": "GitHub Pages",
+      "purpose": {
+        "pt-BR": ["hospedagem do site"],
+        "en": ["website hosting"]
+      },
       "products": ["site"],
-      "privacyUrl": "https://docs.github.com/pt/site-policy/privacy-policies/github-general-privacy-statement"
+      "privacyUrl": {
+        "pt-BR": "https://docs.github.com/pt/site-policy/privacy-policies/github-general-privacy-statement",
+        "en": "https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement"
+      }
+    },
+    {
+      "name": "Cloudflare",
+      "purpose": {
+        "pt-BR": ["proxy, entrega e proteção do domínio"],
+        "en": ["proxying, delivery and protection of the domain"]
+      },
+      "products": ["site"],
+      "privacyUrl": {
+        "pt-BR": "https://www.cloudflare.com/pt-br/privacypolicy/",
+        "en": "https://www.cloudflare.com/privacypolicy/"
+      }
     }
   ]
 }

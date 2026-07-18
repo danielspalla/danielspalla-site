@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "legal:build": "node scripts/generate-legal.mjs",
-    "legal:check": "node scripts/validate-legal.mjs"
+    "legal:check": "node scripts/validate-legal.mjs",
+    "legal:check-live": "node scripts/validate-legal.mjs --live"
   }
 }
