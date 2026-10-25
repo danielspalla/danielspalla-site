@@ -216,8 +216,6 @@ for (const locale of site.locales) {
 const primary = products[0];
 const officialPt = primary.routes["pt-BR"].privacy;
 const officialEn = primary.routes.en.privacy;
-const compatibilityBody = privacyBody(primary, "pt-BR");
-pages.push(["index.html", page({ locale: "pt-BR", title: `${copy["pt-BR"].privacy} — ${primary.name}`, subtitle: `${primary.name} — Android`, route: "/", pairRoute: officialEn, ptAlternate: officialPt, enAlternate: officialEn, product: primary, canonical: url(officialPt), body: compatibilityBody })]);
 pages.push(["paginas/index.html", page({ locale: "pt-BR", title: `${copy["pt-BR"].privacy} — ${primary.name}`, subtitle: "Página de compatibilidade", route: "/paginas/", pairRoute: officialEn, ptAlternate: officialPt, enAlternate: officialEn, product: primary, canonical: url(officialPt), robots: "noindex, follow", body: `<article class="document"><p class="notice">Esta rota antiga é mantida por compatibilidade. A política oficial está no endereço abaixo.</p><p><a class="button" href="${officialPt}">Abrir Política de Privacidade</a></p></article>` })]);
 
 for (const [file, content] of pages) {
@@ -226,12 +224,12 @@ for (const [file, content] of pages) {
   await writeFile(target, content, "utf8");
 }
 
-const canonicalRoutes = [];
+const canonicalRoutes = ["/", "/en/"];
 for (const locale of site.locales) {
   canonicalRoutes.push(...Object.values(site.routes[locale]));
   for (const product of products.filter(item => item.locales.includes(locale))) canonicalRoutes.push(...Object.values(product.routes[locale]));
 }
-const routePairs = new Map();
+const routePairs = new Map([["/", ["/", "/en/"]], ["/en/", ["/", "/en/"]]]);
 for (const [kind] of sitePairs) routePairs.set(site.routes["pt-BR"][kind], [site.routes["pt-BR"][kind], site.routes.en[kind]]), routePairs.set(site.routes.en[kind], [site.routes["pt-BR"][kind], site.routes.en[kind]]);
 for (const product of products) for (const [kind] of productPairs) routePairs.set(product.routes["pt-BR"][kind], [product.routes["pt-BR"][kind], product.routes.en[kind]]), routePairs.set(product.routes.en[kind], [product.routes["pt-BR"][kind], product.routes.en[kind]]);
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${[...new Set(canonicalRoutes)].map(route => { const [pt, en] = routePairs.get(route); return `  <url>\n    <loc>${url(route)}</loc>\n    <xhtml:link rel="alternate" hreflang="pt-BR" href="${url(pt)}" />\n    <xhtml:link rel="alternate" hreflang="en" href="${url(en)}" />\n    <xhtml:link rel="alternate" hreflang="x-default" href="${url(pt)}" />\n  </url>`; }).join("\n")}\n</urlset>\n`;
