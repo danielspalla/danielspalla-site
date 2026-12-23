@@ -164,7 +164,7 @@ export function toybellionPages(product, site, locale) {
 <div class="banner">
   <div class="wrap"><a href="${home}"><img width="270" height="135" src="${media}toybellion.webp" alt="${product.name}"></a>
     <h1>${policy}</h1>
-    <p>Android · ${t("Versão","Version")} ${product.version} · ${date}</p>
+    <p>Android · ${t("Política","Policy")} v${product.version} · ${date}</p>
   </div>
 </div>
 <div class="bricks" aria-hidden="true"></div>
