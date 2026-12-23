@@ -7,7 +7,19 @@
         "pt-BR": ["publicidade", "medição", "segurança", "prevenção de fraude"],
         "en": ["advertising", "measurement", "security", "fraud prevention"]
       },
-      "products": ["papum"],
+      "products": ["papum", "toybellion"],
+      "privacyUrl": {
+        "pt-BR": "https://policies.google.com/privacy?hl=pt-BR",
+        "en": "https://policies.google.com/privacy?hl=en"
+      }
+    },
+    {
+      "name": "Google User Messaging Platform",
+      "purpose": {
+        "pt-BR": ["preferências de privacidade e consentimento"],
+        "en": ["privacy and consent choices"]
+      },
+      "products": ["toybellion"],
       "privacyUrl": {
         "pt-BR": "https://policies.google.com/privacy?hl=pt-BR",
         "en": "https://policies.google.com/privacy?hl=en"

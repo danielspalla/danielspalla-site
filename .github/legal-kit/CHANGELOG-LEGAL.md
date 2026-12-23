@@ -1,5 +1,12 @@
 # Changelog jurídico
 
+## 22 de dezembro de 2026 — Toybellion – Zombie Defense — versão 1.0
+
+- Publicação bilíngue do site e da política da versão de teste Android, com contato próprio do produto.
+- Inventário [do Toybellion](INVENTARIO-TOYBELLION.md) com salvamento local, público misto, AdMob e UMP.
+- O gerador preserva os textos avulsos do BubbleScape, sua entrada no Centro Jurídico e as rotas no sitemap. Metadados de idioma complementados.
+- Antes da distribuição, rever a versão da loja, o consentimento, os dados efetivamente transmitidos e o contato.
+
 ## 17 de julho de 2026 — PAPUM — versão 1.0
 
 - Motivo: corrigir política incompatível com o aplicativo e criar Centro Jurídico modular.

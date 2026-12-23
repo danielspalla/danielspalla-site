@@ -13,6 +13,18 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.danielspalla.com.br/" />
   </url>
   <url>
+    <loc>https://www.danielspalla.com.br/apps/bubblescape/privacidade.html</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://www.danielspalla.com.br/apps/bubblescape/privacidade.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.danielspalla.com.br/en/apps/bubblescape/privacy.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.danielspalla.com.br/apps/bubblescape/privacidade.html" />
+  </url>
+  <url>
+    <loc>https://www.danielspalla.com.br/en/apps/bubblescape/privacy.html</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://www.danielspalla.com.br/apps/bubblescape/privacidade.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.danielspalla.com.br/en/apps/bubblescape/privacy.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.danielspalla.com.br/apps/bubblescape/privacidade.html" />
+  </url>
+  <url>
     <loc>https://www.danielspalla.com.br/legal/</loc>
     <xhtml:link rel="alternate" hreflang="pt-BR" href="https://www.danielspalla.com.br/legal/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.danielspalla.com.br/en/legal/" />
@@ -61,6 +73,18 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.danielspalla.com.br/apps/papum/exclusao-de-dados.html" />
   </url>
   <url>
+    <loc>https://www.danielspalla.com.br/apps/toybellion/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://www.danielspalla.com.br/apps/toybellion/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.danielspalla.com.br/en/apps/toybellion/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.danielspalla.com.br/apps/toybellion/" />
+  </url>
+  <url>
+    <loc>https://www.danielspalla.com.br/apps/toybellion/privacidade.html</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://www.danielspalla.com.br/apps/toybellion/privacidade.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.danielspalla.com.br/en/apps/toybellion/privacy.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.danielspalla.com.br/apps/toybellion/privacidade.html" />
+  </url>
+  <url>
     <loc>https://www.danielspalla.com.br/en/legal/</loc>
     <xhtml:link rel="alternate" hreflang="pt-BR" href="https://www.danielspalla.com.br/legal/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.danielspalla.com.br/en/legal/" />
@@ -107,5 +131,17 @@
     <xhtml:link rel="alternate" hreflang="pt-BR" href="https://www.danielspalla.com.br/apps/papum/exclusao-de-dados.html" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.danielspalla.com.br/en/apps/papum/data-deletion.html" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.danielspalla.com.br/apps/papum/exclusao-de-dados.html" />
+  </url>
+  <url>
+    <loc>https://www.danielspalla.com.br/en/apps/toybellion/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://www.danielspalla.com.br/apps/toybellion/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.danielspalla.com.br/en/apps/toybellion/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.danielspalla.com.br/apps/toybellion/" />
+  </url>
+  <url>
+    <loc>https://www.danielspalla.com.br/en/apps/toybellion/privacy.html</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://www.danielspalla.com.br/apps/toybellion/privacidade.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.danielspalla.com.br/en/apps/toybellion/privacy.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.danielspalla.com.br/apps/toybellion/privacidade.html" />
   </url>
 </urlset>

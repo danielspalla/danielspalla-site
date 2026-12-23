@@ -83,6 +83,45 @@
       "auditedCommit": null,
       "auditDate": "2026-07-17",
       "publicationRequiresAuditedInventory": true
+    },
+    {
+      "name": "Toybellion – Zombie Defense",
+      "slug": "toybellion",
+      "packageId": null,
+      "platforms": ["Android"],
+      "locales": ["pt-BR", "en"],
+      "version": "1.0",
+      "effectiveDate": "2026-12-22",
+      "contacts": {
+        "privacy": "danielspalla@gmail.com",
+        "support": "danielspalla@gmail.com"
+      },
+      "routes": {
+        "pt-BR": { "home": "/apps/toybellion/", "privacy": "/apps/toybellion/privacidade.html" },
+        "en": { "home": "/en/apps/toybellion/", "privacy": "/en/apps/toybellion/privacy.html" }
+      },
+      "documents": ["privacy"],
+      "accounts": false,
+      "advertising": {
+        "enabled": true,
+        "mode": "test",
+        "provider": "Google AdMob / Google Mobile Ads SDK",
+        "format": "rewarded",
+        "minimumAge": 18
+      },
+      "payments": { "enabled": false },
+      "subscriptions": false,
+      "analytics": false,
+      "userGeneratedContent": false,
+      "aiFeatures": false,
+      "childrenAudience": "mixed",
+      "localData": ["game progress", "inventory", "reward limits and receipts", "consent choices"],
+      "deletion": { "serverAccount": false, "localDataInstructions": true },
+      "auditedServices": ["Google AdMob / Google Mobile Ads SDK", "Google User Messaging Platform"],
+      "auditedSource": "INVENTARIO-TOYBELLION.md",
+      "auditedCommit": null,
+      "auditDate": "2026-12-22",
+      "publicationRequiresAuditedInventory": true
     }
   ]
 }

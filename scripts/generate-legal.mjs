@@ -1,11 +1,15 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { toybellionPages } from "./toybellion.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const inventory = JSON.parse(await readFile(path.join(root, ".github/legal-kit/products.json"), "utf8"));
 const partiesInventory = JSON.parse(await readFile(path.join(root, ".github/legal-kit/third-parties.json"), "utf8"));
 const { site, products } = inventory;
+// BubbleScape already has standalone, hand-authored policies. Keep them in the
+// directory and sitemap without regenerating their text from another product.
+const bubble = ["/apps/bubblescape/privacidade.html", "/en/apps/bubblescape/privacy.html"];
 
 if (!Array.isArray(products) || !products.length) throw new Error("Nenhum produto auditado foi configurado.");
 for (const product of products) {
@@ -166,7 +170,12 @@ function deletionBody(product, locale) {
 function centerBody(locale) {
   const t = copy[locale];
   const sr = site.routes[locale];
-  const cards = products.map(product => { const pr = product.routes[locale]; return `<article class="card"><h2>${product.name}</h2><p>${t.productDocuments}</p><p><a href="${pr.privacy}">${t.privacy}</a> · <a href="${pr.terms}">${t.terms}</a> · <a href="${pr.deletion}">${t.deletion}</a></p></article>`; }).join("");
+  const cards = products.map(product => {
+    const pr = product.routes[locale];
+    const links = product.documents.map(kind => `<a href="${pr[kind]}">${t[kind]}</a>`);
+    if (pr.home) links.push(`<a href="${pr.home}">${locale === "pt-BR" ? "Site do jogo" : "Game website"}</a>`);
+    return `<article class="card"><h2>${product.name}</h2><p>${t.productDocuments}</p><p>${links.join(" · ")}</p></article>`;
+  }).join("") + `<article class="card"><h2>BubbleScape</h2><p>${locale === "pt-BR" ? "Jogo Android com publicidade do Google AdMob." : "Android game with Google AdMob advertising."}</p><p><a href="${bubble[locale === "pt-BR" ? 0 : 1]}">${t.privacy}</a></p></article>`;
   return `<section class="grid" aria-label="${t.legalCenter}">${cards}<article class="card"><h2>${t.siteLabel}</h2><p><a href="${sr.sitePrivacy}">${t.sitePrivacy}</a> · <a href="${sr.cookies}">${t.cookies}</a> · <a href="${sr.siteTerms}">${t.siteTerms}</a></p></article><article class="card"><h2>${t.rights}</h2><p>${t.rightsBlurb}</p><p><a href="${sr.rights}">${t.rights}</a></p></article></section>`;
 }
 
@@ -202,6 +211,12 @@ for (const locale of site.locales) {
     pages.push([fileFromRoute(route), page({ locale, title, subtitle: kind === "legalCenter" ? titles.centerSubtitle : title, route, pairRoute, body })]);
   }
   for (const product of products.filter(item => item.locales.includes(locale))) {
+    if (product.slug === "toybellion") {
+      for (const [route, content] of toybellionPages(product, site, locale)) {
+        pages.push([fileFromRoute(route), content]);
+      }
+      continue;
+    }
     const pr = product.routes[locale];
     for (const kind of product.documents) {
       const route = pr[kind];
@@ -224,14 +239,18 @@ for (const [file, content] of pages) {
   await writeFile(target, content, "utf8");
 }
 
-const canonicalRoutes = ["/", "/en/"];
+const canonicalRoutes = ["/", "/en/", ...bubble];
 for (const locale of site.locales) {
   canonicalRoutes.push(...Object.values(site.routes[locale]));
   for (const product of products.filter(item => item.locales.includes(locale))) canonicalRoutes.push(...Object.values(product.routes[locale]));
 }
 const routePairs = new Map([["/", ["/", "/en/"]], ["/en/", ["/", "/en/"]]]);
 for (const [kind] of sitePairs) routePairs.set(site.routes["pt-BR"][kind], [site.routes["pt-BR"][kind], site.routes.en[kind]]), routePairs.set(site.routes.en[kind], [site.routes["pt-BR"][kind], site.routes.en[kind]]);
-for (const product of products) for (const [kind] of productPairs) routePairs.set(product.routes["pt-BR"][kind], [product.routes["pt-BR"][kind], product.routes.en[kind]]), routePairs.set(product.routes.en[kind], [product.routes["pt-BR"][kind], product.routes.en[kind]]);
+for (const route of bubble) routePairs.set(route, bubble);
+for (const product of products) for (const kind of Object.keys(product.routes["pt-BR"])) {
+  const pair = [product.routes["pt-BR"][kind], product.routes.en[kind]];
+  for (const route of pair) routePairs.set(route, pair);
+}
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${[...new Set(canonicalRoutes)].map(route => { const [pt, en] = routePairs.get(route); return `  <url>\n    <loc>${url(route)}</loc>\n    <xhtml:link rel="alternate" hreflang="pt-BR" href="${url(pt)}" />\n    <xhtml:link rel="alternate" hreflang="en" href="${url(en)}" />\n    <xhtml:link rel="alternate" hreflang="x-default" href="${url(pt)}" />\n  </url>`; }).join("\n")}\n</urlset>\n`;
 await writeFile(path.join(root, "sitemap.xml"), sitemap, "utf8");
 await writeFile(path.join(root, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${site.domain}/sitemap.xml\n`, "utf8");
