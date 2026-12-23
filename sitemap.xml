@@ -85,6 +85,24 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.danielspalla.com.br/apps/toybellion/privacidade.html" />
   </url>
   <url>
+    <loc>https://www.danielspalla.com.br/apps/pequenos-mundos/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://www.danielspalla.com.br/apps/pequenos-mundos/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.danielspalla.com.br/en/apps/pequenos-mundos/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.danielspalla.com.br/apps/pequenos-mundos/" />
+  </url>
+  <url>
+    <loc>https://www.danielspalla.com.br/apps/pequenos-mundos/privacidade.html</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://www.danielspalla.com.br/apps/pequenos-mundos/privacidade.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.danielspalla.com.br/en/apps/pequenos-mundos/privacy.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.danielspalla.com.br/apps/pequenos-mundos/privacidade.html" />
+  </url>
+  <url>
+    <loc>https://www.danielspalla.com.br/apps/pequenos-mundos/excluir-conta.html</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://www.danielspalla.com.br/apps/pequenos-mundos/excluir-conta.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.danielspalla.com.br/en/apps/pequenos-mundos/delete-account.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.danielspalla.com.br/apps/pequenos-mundos/excluir-conta.html" />
+  </url>
+  <url>
     <loc>https://www.danielspalla.com.br/en/legal/</loc>
     <xhtml:link rel="alternate" hreflang="pt-BR" href="https://www.danielspalla.com.br/legal/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.danielspalla.com.br/en/legal/" />
@@ -143,5 +161,23 @@
     <xhtml:link rel="alternate" hreflang="pt-BR" href="https://www.danielspalla.com.br/apps/toybellion/privacidade.html" />
     <xhtml:link rel="alternate" hreflang="en" href="https://www.danielspalla.com.br/en/apps/toybellion/privacy.html" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.danielspalla.com.br/apps/toybellion/privacidade.html" />
+  </url>
+  <url>
+    <loc>https://www.danielspalla.com.br/en/apps/pequenos-mundos/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://www.danielspalla.com.br/apps/pequenos-mundos/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.danielspalla.com.br/en/apps/pequenos-mundos/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.danielspalla.com.br/apps/pequenos-mundos/" />
+  </url>
+  <url>
+    <loc>https://www.danielspalla.com.br/en/apps/pequenos-mundos/privacy.html</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://www.danielspalla.com.br/apps/pequenos-mundos/privacidade.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.danielspalla.com.br/en/apps/pequenos-mundos/privacy.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.danielspalla.com.br/apps/pequenos-mundos/privacidade.html" />
+  </url>
+  <url>
+    <loc>https://www.danielspalla.com.br/en/apps/pequenos-mundos/delete-account.html</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://www.danielspalla.com.br/apps/pequenos-mundos/excluir-conta.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.danielspalla.com.br/en/apps/pequenos-mundos/delete-account.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.danielspalla.com.br/apps/pequenos-mundos/excluir-conta.html" />
   </url>
 </urlset>

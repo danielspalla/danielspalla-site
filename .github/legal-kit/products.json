@@ -122,6 +122,68 @@
       "auditedCommit": null,
       "auditDate": "2026-12-22",
       "publicationRequiresAuditedInventory": true
+    },
+    {
+      "name": "Pequenos Mundos",
+      "slug": "pequenos-mundos",
+      "packageId": "br.com.spallagames.pequenosmundos",
+      "platforms": [
+        "Android"
+      ],
+      "locales": [
+        "pt-BR",
+        "en"
+      ],
+      "version": "1.0",
+      "effectiveDate": "2026-12-23",
+      "contacts": {
+        "privacy": "suporte@papumchat.com",
+        "support": "suporte@papumchat.com"
+      },
+      "routes": {
+        "pt-BR": {
+          "home": "/apps/pequenos-mundos/",
+          "privacy": "/apps/pequenos-mundos/privacidade.html",
+          "deletion": "/apps/pequenos-mundos/excluir-conta.html"
+        },
+        "en": {
+          "home": "/en/apps/pequenos-mundos/",
+          "privacy": "/en/apps/pequenos-mundos/privacy.html",
+          "deletion": "/en/apps/pequenos-mundos/delete-account.html"
+        }
+      },
+      "documents": [
+        "privacy",
+        "deletion"
+      ],
+      "accounts": true,
+      "advertising": {
+        "enabled": true,
+        "provider": "Google AdMob / Google Mobile Ads SDK",
+        "format": "rewarded"
+      },
+      "payments": {
+        "provider": "Google Play Billing",
+        "availability": "conditional"
+      },
+      "childrenAudience": "mixed",
+      "localData": [
+        "progress",
+        "inventory",
+        "preferences",
+        "cached account session",
+        "purchase receipts"
+      ],
+      "auditedServices": [
+        "Google Mobile Ads / UMP",
+        "Google Play Games / Saved Games",
+        "Unity Authentication, Cloud Code, Cloud Save and Leaderboards",
+        "Unity IAP / Google Play Billing"
+      ],
+      "auditDate": "2026-12-23",
+      "auditedSource": "INVENTARIO-PEQUENOS-MUNDOS.md",
+      "auditedCommit": null,
+      "publicationRequiresAuditedInventory": true
     }
   ]
 }

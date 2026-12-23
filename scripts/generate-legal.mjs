@@ -1,3 +1,4 @@
+import { worldsHome, worldsDocument } from "./pequenos-mundos.mjs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -70,7 +71,8 @@ function nav(locale, current, product) {
   const sr = site.routes[locale];
   const pr = product?.routes?.[locale];
   const items = [[sr.legalCenter, t.legalCenter]];
-  if (product) items.push([pr.privacy, `${t.privacy} — ${product.name}`], [pr.terms, `${t.terms} — ${product.name}`]);
+  if (product?.slug === "pequenos-mundos") items.push([pr.home, product.name], [pr.privacy, t.privacy], [pr.deletion, t.deletion]);
+  else if (product) items.push([pr.privacy, `${t.privacy} — ${product.name}`], [pr.terms, `${t.terms} — ${product.name}`]);
   items.push([sr.rights, t.rights]);
   return `<nav class="site-nav" aria-label="${t.navLabel}"><div class="container"><ul>${items.map(([href, label]) => `<li><a href="${href}"${current === href ? ' aria-current="page"' : ""}>${label}</a></li>`).join("")}</ul></div></nav>`;
 }
@@ -211,6 +213,7 @@ for (const locale of site.locales) {
     pages.push([fileFromRoute(route), page({ locale, title, subtitle: kind === "legalCenter" ? titles.centerSubtitle : title, route, pairRoute, body })]);
   }
   for (const product of products.filter(item => item.locales.includes(locale))) {
+    if (product.slug === "pequenos-mundos") pages.push([fileFromRoute(product.routes[locale].home), worldsHome(product, site, locale)]);
     if (product.slug === "toybellion") {
       for (const [route, content] of toybellionPages(product, site, locale)) {
         pages.push([fileFromRoute(route), content]);
@@ -222,7 +225,7 @@ for (const locale of site.locales) {
       const route = pr[kind];
       const pairRoute = product.routes[other][kind];
       const title = `${titles[kind]} — ${product.name}`;
-      const body = kind === "privacy" ? privacyBody(product, locale) : kind === "terms" ? termsBody(product, locale) : deletionBody(product, locale);
+      const body = product.slug === "pequenos-mundos" ? `<article class="document">${meta(product, locale)}${worldsDocument(product, site, locale, kind)}</article>` : kind === "privacy" ? privacyBody(product, locale) : kind === "terms" ? termsBody(product, locale) : deletionBody(product, locale);
       pages.push([fileFromRoute(route), page({ locale, title, subtitle: `${product.name} — Android`, route, pairRoute, product, body })]);
     }
   }
